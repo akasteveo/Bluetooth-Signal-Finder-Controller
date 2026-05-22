@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Solution — War Room</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #11141b;
+    --bg3: #181c25;
+    --border: #1f2535;
+    --accent: #00c2ff;
+    --accent2: #0077ff;
+    --green: #00e676;
+    --amber: #ffab00;
+    --red: #ff3d57;
+    --purple: #a855f7;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo h1 {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .logo span {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: -2px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .operating-as {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .operating-as label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .operating-as select {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  .operating-as select option { background: var(--bg3); color: var(--text); }
+  .clock {
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* ── LAYOUT ── */
+  main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 20px;
+  }
+  .section-team    { grid-column: 1 / -1; }
+  .section-projects { grid-column: 1 / 2; }
+  .section-tasks    { grid-column: 2 / 4; }
+  .section-activity { grid-column: 1 / -1; }
+
+  /* ── SECTION HEADER ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--card-shadow);
+  }
+
+  /* ── TEAM GRID ── */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .member-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .member-card:hover { border-color: var(--accent2); }
+  .member-card.editing { border-color: var(--accent); }
+  .member-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .member-avatar {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .member-info { flex: 1; margin-left: 12px; }
+  .member-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .member-role {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .edit-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+  .edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+  }
+  .status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .status-available  { background: rgba(0,230,118,0.12); color: var(--green); }
+  .status-available::before  { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite; }
+  .status-meeting    { background: rgba(255,171,0,0.12); color: var(--amber); }
+  .status-meeting::before    { background: var(--amber); }
+  .status-focused    { background: rgba(168,85,247,0.12); color: var(--purple); }
+  .status-focused::before    { background: var(--purple); }
+  .status-away       { background: rgba(100,116,139,0.15); color: var(--muted); }
+  .status-away::before       { background: var(--muted); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-select {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .meet-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 9px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .meet-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .meet-btn:active { transform: translateY(0); }
+  .meet-btn.no-link {
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    cursor: default;
+  }
+  .meet-btn.no-link:hover { opacity: 1; transform: none; }
+
+  /* edit form */
+  .edit-form { display: none; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .edit-form.open { display: block; }
+  .edit-form input, .edit-form select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    margin-bottom: 8px;
+    outline: none;
+  }
+  .edit-form input:focus { border-color: var(--accent); }
+  .edit-form .save-btn {
+    background: var(--accent2);
+    border: none;
+    color: #fff;
+    border-radius: 6px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+  }
+  .edit-form .save-btn:hover { background: var(--accent); }
+
+  /* ── PROJECTS ── */
+  .project-list { display: flex; flex-direction: column; gap: 10px; }
+  .project-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .project-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .project-name { font-size: 14px; font-weight: 600; }
+  .project-owner {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg2);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  .add-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .add-form input, .add-form select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    flex: 1;
+    outline: none;
+  }
+  .add-form input:focus { border-color: var(--accent); }
+  .add-btn {
+    background: var(--accent2);
+    border: none;
+    color: #fff;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .add-btn:hover { background: var(--accent); }
+
+  /* ── KANBAN ── */
+  .kanban {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+  .kanban-col {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 200px;
+  }
+  .kanban-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .col-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .col-todo    .col-title { color: var(--muted); }
+  .col-doing   .col-title { color: var(--amber); }
+  .col-done    .col-title { color: var(--green); }
+  .col-count {
+    font-size: 11px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 1px 7px;
+    border-radius: 20px;
+  }
+
+  .task-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: default;
+    transition: border-color 0.15s;
+  }
+  .task-card:hover { border-color: var(--accent2); }
+  .task-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .task-title { font-size: 13px; font-weight: 500; flex: 1; }
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .task-assignee {
+    font-size: 10px;
+    background: rgba(0,194,255,0.1);
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .task-project {
+    font-size: 10px;
+    background: rgba(255,171,0,0.1);
+    color: var(--amber);
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+  .task-actions {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .task-move-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 4px;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+  .task-move-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .task-del-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    border-radius: 4px;
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+  .task-del-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .add-task-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .add-task-row input, .add-task-row select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    outline: none;
+    width: 100%;
+  }
+  .add-task-row input:focus { border-color: var(--accent); }
+  .add-task-row .add-btn { width: 100%; }
+
+  /* mine filter */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .filter-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .filter-toggle input[type=checkbox] { accent-color: var(--accent2); cursor: pointer; }
+
+  /* ── ACTIVITY ── */
+  .activity-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .activity-feed::-webkit-scrollbar { width: 4px; }
+  .activity-feed::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-time { color: var(--muted); min-width: 52px; font-variant-numeric: tabular-nums; }
+  .activity-text { color: var(--text); flex: 1; }
+  .activity-text strong { color: var(--accent); }
+
+  /* ── UTILS ── */
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .empty-state {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding: 20px;
+  }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    .section-projects, .section-tasks { grid-column: 1 / -1; }
+    .team-grid { grid-template-columns: 1fr; }
+    .kanban { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <h1>War Room</h1>
+      <span>One Solution</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="operating-as">
+      <label>Operating as</label>
+      <select id="currentUser" onchange="setCurrentUser(this.value)">
+        <option value="Steve">Steve</option>
+        <option value="AJ">AJ</option>
+        <option value="Dexy">Dexy</option>
+      </select>
+    </div>
+    <div class="clock" id="clock">--:-- --</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- TEAM -->
+  <div class="section-team">
+    <div class="section-label">🟢 Team Status</div>
+    <div class="team-grid" id="teamGrid"></div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="section-projects">
+    <div class="section-label">📁 Projects</div>
+    <div class="card">
+      <div class="project-list" id="projectList"></div>
+      <div class="add-form" style="margin-top:12px">
+        <input id="newProjectName" placeholder="New project name…" onkeydown="if(event.key==='Enter')addProject()">
+        <select id="newProjectOwner">
+          <option value="Steve">Steve</option>
+          <option value="AJ">AJ</option>
+          <option value="Dexy">Dexy</option>
+        </select>
+        <button class="add-btn" onclick="addProject()">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="section-tasks">
+    <div class="section-label">✅ Task Board</div>
+    <div class="card">
+      <div class="filter-bar">
+        <label class="filter-toggle">
+          <input type="checkbox" id="mineOnly" onchange="renderTasks()"> Show my tasks only
+        </label>
+      </div>
+      <div class="kanban" id="kanban"></div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY -->
+  <div class="section-activity">
+    <div class="section-label">📡 Activity Feed</div>
+    <div class="card">
+      <div class="activity-feed" id="activityFeed"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── STATE ──────────────────────────────────────────
+const STORE_KEY = 'warroom_v2';
+
+const DEFAULT_STATE = {
+  currentUser: 'Steve',
+  members: [
+    { id: 'steve', name: 'Steve', role: 'Director', color: '#0077ff', avatar: 'S', meetLink: '', status: 'available' },
+    { id: 'aj',    name: 'AJ',    role: 'Team Member', color: '#a855f7', avatar: 'A', meetLink: '', status: 'available' },
+    { id: 'dexy',  name: 'Dexy',  role: 'Team Member', color: '#00e676', avatar: 'D', meetLink: '', status: 'available' },
+  ],
+  projects: [
+    { id: 'p1', name: 'Client Website', owner: 'Steve' },
+    { id: 'p2', name: 'Social Campaign', owner: 'AJ' },
+  ],
+  tasks: [
+    { id: 't1', title: 'Set up Google Meet links', assignee: 'Steve', project: 'p1', status: 'todo' },
+    { id: 't2', title: 'Create social content calendar', assignee: 'AJ', project: 'p2', status: 'todo' },
+    { id: 't3', title: 'Review brand guidelines', assignee: 'Dexy', project: 'p1', status: 'doing' },
+  ],
+  activity: [],
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+// ── UTILITIES ──────────────────────────────────────
+function uid() { return Math.random().toString(36).slice(2, 9); }
+
+function timeNow() {
+  const d = new Date();
+  return d.toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' });
+}
+
+function log(msg) {
+  state.activity.unshift({ time: timeNow(), text: msg });
+  if (state.activity.length > 40) state.activity.length = 40;
+  saveState();
+  renderActivity();
+}
+
+function projectName(pid) {
+  const p = state.projects.find(x => x.id === pid);
+  return p ? p.name : '';
+}
+
+// ── CLOCK ──────────────────────────────────────────
+function updateClock() {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── CURRENT USER ───────────────────────────────────
+function setCurrentUser(name) {
+  state.currentUser = name;
+  saveState();
+  renderTasks();
+}
+
+function syncCurrentUserSelect() {
+  document.getElementById('currentUser').value = state.currentUser;
+}
+
+// ── TEAM CARDS ─────────────────────────────────────
+function renderTeam() {
+  const grid = document.getElementById('teamGrid');
+  grid.innerHTML = '';
+  state.members.forEach(m => {
+    const card = document.createElement('div');
+    card.className = 'member-card';
+    card.id = 'mc-' + m.id;
+
+    const meetHref = m.meetLink
+      ? `<a href="${m.meetLink}" target="_blank" class="meet-btn">📹 Join Meet</a>`
+      : `<button class="meet-btn no-link" disabled>📹 No Meet link yet</button>`;
+
+    const statusOptions = ['available','meeting','focused','away'].map(s =>
+      `<option value="${s}" ${m.status===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`
+    ).join('');
+
+    card.innerHTML = `
+      <div class="member-top">
+        <div class="member-avatar" style="background:${m.color}">${m.avatar}</div>
+        <div class="member-info">
+          <div class="member-name">${m.name}</div>
+          <div class="member-role">${m.role}</div>
+        </div>
+        ${m.name === state.currentUser ? `<button class="edit-btn" onclick="toggleEdit('${m.id}')">✏ Edit</button>` : ''}
+      </div>
+      <div class="status-badge status-${m.status}">${m.status === 'meeting' ? 'In Meeting' : m.status.charAt(0).toUpperCase()+m.status.slice(1)}</div>
+      ${m.name === state.currentUser ? `
+        <select class="status-select" onchange="setStatus('${m.id}', this.value)">
+          ${statusOptions}
+        </select>
+      ` : ''}
+      ${meetHref}
+      <div class="edit-form" id="ef-${m.id}">
+        <input id="ef-role-${m.id}" placeholder="Your role / title" value="${m.role}">
+        <input id="ef-meet-${m.id}" placeholder="Google Meet link (https://meet.google.com/…)" value="${m.meetLink}">
+        <button class="save-btn" onclick="saveEdit('${m.id}')">Save</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function toggleEdit(id) {
+  const ef = document.getElementById('ef-' + id);
+  const card = document.getElementById('mc-' + id);
+  ef.classList.toggle('open');
+  card.classList.toggle('editing');
+}
+
+function setStatus(id, val) {
+  const m = state.members.find(x => x.id === id);
+  if (!m) return;
+  const old = m.status;
+  m.status = val;
+  saveState();
+  log(`<strong>${m.name}</strong> changed status: ${old} → ${val}`);
+  renderTeam();
+}
+
+function saveEdit(id) {
+  const m = state.members.find(x => x.id === id);
+  if (!m) return;
+  m.role = document.getElementById('ef-role-'+id).value.trim() || m.role;
+  m.meetLink = document.getElementById('ef-meet-'+id).value.trim();
+  saveState();
+  log(`<strong>${m.name}</strong> updated their profile`);
+  renderTeam();
+}
+
+// ── PROJECTS ───────────────────────────────────────
+function renderProjects() {
+  const list = document.getElementById('projectList');
+  list.innerHTML = '';
+  if (!state.projects.length) {
+    list.innerHTML = '<div class="empty-state">No projects yet — add one below.</div>';
+    return;
+  }
+  state.projects.forEach(p => {
+    const tasks = state.tasks.filter(t => t.project === p.id);
+    const done  = tasks.filter(t => t.status === 'done').length;
+    const pct   = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+
+    const div = document.createElement('div');
+    div.className = 'project-item';
+    div.innerHTML = `
+      <div class="project-header">
+        <span class="project-name">${p.name}</span>
+        <span class="project-owner">@${p.owner}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${done} / ${tasks.length} tasks done · ${pct}%</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addProject() {
+  const nameEl = document.getElementById('newProjectName');
+  const ownerEl = document.getElementById('newProjectOwner');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  const proj = { id: uid(), name, owner: ownerEl.value };
+  state.projects.push(proj);
+  nameEl.value = '';
+  saveState();
+  log(`<strong>${state.currentUser}</strong> created project: ${name}`);
+  render();
+}
+
+// ── TASKS ──────────────────────────────────────────
+function renderTasks() {
+  const kanban = document.getElementById('kanban');
+  kanban.innerHTML = '';
+  const mineOnly = document.getElementById('mineOnly').checked;
+  const COLS = [
+    { key: 'todo',  label: 'To Do',       cls: 'col-todo' },
+    { key: 'doing', label: 'In Progress',  cls: 'col-doing' },
+    { key: 'done',  label: 'Done',         cls: 'col-done' },
+  ];
+
+  const projectOptions = state.projects.map(p =>
+    `<option value="${p.id}">${p.name}</option>`
+  ).join('');
+  const memberOptions = state.members.map(m =>
+    `<option value="${m.name}">${m.name}</option>`
+  ).join('');
+
+  COLS.forEach(col => {
+    let tasks = state.tasks.filter(t => t.status === col.key);
+    if (mineOnly) tasks = tasks.filter(t => t.assignee === state.currentUser);
+
+    const colEl = document.createElement('div');
+    colEl.className = `kanban-col ${col.cls}`;
+    colEl.innerHTML = `
+      <div class="kanban-col-header">
+        <span class="col-title">${col.label}</span>
+        <span class="col-count">${tasks.length}</span>
+      </div>
+    `;
+
+    tasks.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'task-card';
+      const pn = projectName(t.project);
+      const canLeft  = col.key !== 'todo';
+      const canRight = col.key !== 'done';
+      card.innerHTML = `
+        <div class="task-card-top">
+          <span class="task-title">${t.title}</span>
+          <div class="task-actions">
+            ${canLeft  ? `<button class="task-move-btn" title="Move left"  onclick="moveTask('${t.id}',-1)">←</button>` : ''}
+            ${canRight ? `<button class="task-move-btn" title="Move right" onclick="moveTask('${t.id}',1)">→</button>` : ''}
+            <button class="task-del-btn" title="Delete" onclick="deleteTask('${t.id}')">✕</button>
+          </div>
+        </div>
+        <div class="task-meta">
+          <span class="task-assignee">${t.assignee}</span>
+          ${pn ? `<span class="task-project">${pn}</span>` : ''}
+        </div>
+      `;
+      colEl.appendChild(card);
+    });
+
+    // Add task form (only in To Do)
+    if (col.key === 'todo') {
+      const addRow = document.createElement('div');
+      addRow.className = 'add-task-row';
+      addRow.innerHTML = `
+        <input id="newTaskTitle" placeholder="New task…">
+        <select id="newTaskAssignee">${memberOptions}</select>
+        ${state.projects.length ? `<select id="newTaskProject"><option value="">No project</option>${projectOptions}</select>` : ''}
+        <button class="add-btn" onclick="addTask()">Add task</button>
+      `;
+      colEl.appendChild(addRow);
+    }
+
+    kanban.appendChild(colEl);
+  });
+
+  renderProjects(); // refresh progress bars
+}
+
+const STATUS_ORDER = ['todo','doing','done'];
+
+function moveTask(id, dir) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  const idx = STATUS_ORDER.indexOf(t.status);
+  const next = STATUS_ORDER[idx + dir];
+  if (!next) return;
+  const old = t.status;
+  t.status = next;
+  saveState();
+  log(`<strong>${state.currentUser}</strong> moved "<em>${t.title}</em>": ${old} → ${next}`);
+  render();
+}
+
+function deleteTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  if (!confirm(`Delete task "${t.title}"?`)) return;
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  saveState();
+  log(`<strong>${state.currentUser}</strong> deleted task: <em>${t.title}</em>`);
+  render();
+}
+
+function addTask() {
+  const titleEl = document.getElementById('newTaskTitle');
+  const assignEl = document.getElementById('newTaskAssignee');
+  const projEl   = document.getElementById('newTaskProject');
+  const title = titleEl.value.trim();
+  if (!title) return;
+  const task = {
+    id: uid(),
+    title,
+    assignee: assignEl ? assignEl.value : state.currentUser,
+    project:  projEl   ? projEl.value   : '',
+    status: 'todo',
+  };
+  state.tasks.push(task);
+  titleEl.value = '';
+  saveState();
+  log(`<strong>${state.currentUser}</strong> added task: <em>${title}</em> → @${task.assignee}`);
+  render();
+}
+
+// ── ACTIVITY ───────────────────────────────────────
+function renderActivity() {
+  const feed = document.getElementById('activityFeed');
+  if (!state.activity.length) {
+    feed.innerHTML = '<div class="empty-state">No activity yet — updates will appear here.</div>';
+    return;
+  }
+  feed.innerHTML = state.activity.map(a =>
+    `<div class="activity-item">
+      <span class="activity-time">${a.time}</span>
+      <span class="activity-text">${a.text}</span>
+    </div>`
+  ).join('');
+}
+
+// ── RENDER ALL ─────────────────────────────────────
+function render() {
+  syncCurrentUserSelect();
+  renderTeam();
+  renderProjects();
+  renderTasks();
+  renderActivity();
+}
+
+render();
+</script>
+</body>
+</html>
